@@ -1,6 +1,5 @@
 (function () {
   "use strict";
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- Email: a normal clickable link, but only built here in the browser so simple bots can't harvest it ---------- */
   var addr = ["hi", "gabrielsidhom.com"].join("@");
@@ -29,27 +28,35 @@
     mailSlot.appendChild(note);
   });
 
-  /* ---------- Life so far, out of 90 years (born 28 February 2010), ticking live ---------- */
+  /* ---------- Life so far, out of 90 years (born 28 February 2010), ticking live ----------
+     Nine decimals: the last digits change many times a second, so they blur like a stopwatch,
+     and each one fades a little more than the one before it. */
   var life = document.getElementById("life");
+  var tickLife = function () {};
   if (life) {
     var BORN = new Date(2010, 1, 28).getTime();
     var SPAN = 90;
     var YEAR = 365.2425 * 864e5;
-    var yrs = life.querySelector(".yrs"), fill = life.querySelector(".fill"), pct = life.querySelector(".pct");
-    var update = function () {
+    var head = life.querySelector(".yrs"), tail = life.querySelectorAll(".t");
+    var fill = life.querySelector(".fill"), pct = life.querySelector(".pct");
+    tickLife = function () {
       var y = (Date.now() - BORN) / YEAR;
       var share = Math.min(y / SPAN, 1);
-      yrs.textContent = y.toFixed(5);
-      fill.style.width = (share * 100).toFixed(3) + "%";
+      var s = y.toFixed(9);
+      head.textContent = s.slice(0, s.length - tail.length);
+      for (var i = 0; i < tail.length; i++) tail[i].textContent = s.charAt(s.length - tail.length + i);
+      fill.style.width = (share * 100).toFixed(4) + "%";
       pct.textContent = (share * 100).toFixed(2) + "%";
     };
-    update();
-    setInterval(update, 1000);
+    tickLife();
   }
 
   /* ---------- Background: Coptic letters (mostly) and a few logic symbols, drifting like ink motes ---------- */
   var canvas = document.getElementById("glyphs");
-  if (!canvas) return;
+  if (!canvas) {
+    (function loop() { tickLife(); requestAnimationFrame(loop); })();
+    return;
+  }
   var ctx = canvas.getContext("2d");
   var COPTIC = Array.from(
     "ⲀⲂⲄⲆⲈⲌⲎⲐⲒⲔⲖⲘⲚⲜⲞⲠⲢⲤⲦⲨⲪⲬⲮⲰ" +       // capitals
@@ -106,8 +113,9 @@
       ctx.restore();
     }
   }
-  var last = 0;
+  var last = 0, running = false;
   function step(t) {
+    if (document.hidden) { running = false; return; }
     var dt = last ? Math.min((t - last) / 16.67, 3) : 1;
     last = t;
     for (var i = 0; i < glyphs.length; i++) {
@@ -119,13 +127,13 @@
       if (Math.random() < 0.001 * dt) g.ch = pick();
     }
     draw();
-    if (!document.hidden) requestAnimationFrame(step);
+    tickLife();
+    requestAnimationFrame(step);
   }
-  function start() { resize(); if (reduceMotion) { draw(); return; } requestAnimationFrame(step); }
-  window.addEventListener("resize", function () { resize(); if (reduceMotion) draw(); });
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && !reduceMotion) { last = 0; requestAnimationFrame(step); }
-  });
+  function go() { if (running) return; running = true; last = 0; requestAnimationFrame(step); }
+  function start() { resize(); go(); }
+  window.addEventListener("resize", resize);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) go(); });
   var ready = (document.fonts && document.fonts.load)
     ? document.fonts.load('16px "Noto Sans Coptic"', "Ⲁ").catch(function () {})
     : Promise.resolve();
