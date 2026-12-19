@@ -28,35 +28,9 @@
     mailSlot.appendChild(note);
   });
 
-  /* ---------- Life so far, out of 90 years (born 28 February 2010), ticking live ----------
-     Nine decimals: the last digits change many times a second, so they blur like a stopwatch,
-     and each one fades a little more than the one before it. */
-  var life = document.getElementById("life");
-  var tickLife = function () {};
-  if (life) {
-    var BORN = new Date(2010, 1, 28).getTime();
-    var SPAN = 90;
-    var YEAR = 365.2425 * 864e5;
-    var head = life.querySelector(".yrs"), tail = life.querySelectorAll(".t");
-    var fill = life.querySelector(".fill"), pct = life.querySelector(".pct");
-    tickLife = function () {
-      var y = (Date.now() - BORN) / YEAR;
-      var share = Math.min(y / SPAN, 1);
-      var s = y.toFixed(9);
-      head.textContent = s.slice(0, s.length - tail.length);
-      for (var i = 0; i < tail.length; i++) tail[i].textContent = s.charAt(s.length - tail.length + i);
-      fill.style.width = (share * 100).toFixed(4) + "%";
-      pct.textContent = (share * 100).toFixed(2) + "%";
-    };
-    tickLife();
-  }
-
   /* ---------- Background: Coptic letters (mostly) and a few logic symbols, drifting like ink motes ---------- */
   var canvas = document.getElementById("glyphs");
-  if (!canvas) {
-    (function loop() { tickLife(); requestAnimationFrame(loop); })();
-    return;
-  }
+  if (!canvas) return;
   var ctx = canvas.getContext("2d");
   var COPTIC = Array.from(
     "ⲀⲂⲄⲆⲈⲌⲎⲐⲒⲔⲖⲘⲚⲜⲞⲠⲢⲤⲦⲨⲪⲬⲮⲰ" +       // capitals
@@ -127,7 +101,6 @@
       if (Math.random() < 0.001 * dt) g.ch = pick();
     }
     draw();
-    tickLife();
     requestAnimationFrame(step);
   }
   function go() { if (running) return; running = true; last = 0; requestAnimationFrame(step); }
