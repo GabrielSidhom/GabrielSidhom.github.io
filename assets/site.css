@@ -142,8 +142,8 @@ a:hover { border-bottom-color: var(--rubric); }
 .fleuron { text-align: center; color: var(--rubric); margin: 0.4rem 0 1.4rem; letter-spacing: 0.6em; }
 
 /* Essays */
-.essays { list-style: none; padding: 0; margin: 0; }
-.essays li { display: flex; align-items: baseline; gap: 0.9rem; margin: 0 0 0.6rem; }
+.essays { margin: 0; }
+.essays .item { display: flex; align-items: baseline; gap: 0.9rem; margin: 0 0 0.6rem; }
 .essays .n { min-width: 1rem; color: var(--rubric); font-variant-numeric: lining-nums; }
 .essays a { border: 0; color: var(--ink); font-variant-caps: all-small-caps; letter-spacing: 0.1em; font-size: 1.15rem; }
 .essays a:hover { color: var(--rubric); }
